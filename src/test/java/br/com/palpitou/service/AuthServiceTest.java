@@ -62,7 +62,7 @@ public class AuthServiceTest {
 
         // ASSERT
         assertNotNull(response);
-        assertEquals(tokenMock, response.token());
+        assertEquals(tokenMock, response.accessToken());
         verify(authenticationManager, times(1)).authenticate(any(UsernamePasswordAuthenticationToken.class));
         verify(userRepository, times(1)).findByEmail("admin@email.com");
         verify(tokenService, times(1)).gerarToken(user);
