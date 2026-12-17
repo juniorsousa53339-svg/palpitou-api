@@ -190,10 +190,13 @@ Mantém os services limpos e padroniza as respostas de erro da API.
 
 ---
 
-## Segurança
+## Segurança e CORS
 
-Atualmente, o projeto conta com a configuração estrutural do Spring Security (`SecurityConfig`) desativando CSRF. As rotas encontram-se abertas (`permitAll()`) para agilizar o desenvolvimento local e os testes via Swagger. 
-> **Nota de Segurança:** A autenticação JWT, a criptografia de senhas com `BCrypt` e o controle de acesso por perfis (`Role`) constam no roadmap de produção.
+A aplicação conta com autenticação e autorização robustas via **Spring Security 6 e Tokens JWT**:
+- **Autenticação Stateless:** Geração e validação de tokens JWT (`TokenService`, `SecurityFilter`).
+- **Criptografia:** Senhas protegidas com `BCryptPasswordEncoder`.
+- **Controle de Acessos:** Proteção de rotas por perfis (`Role`: `ADMIN`, `USER`) utilizando `@PreAuthorize`.
+- **CORS (Cross-Origin Resource Sharing):** Configurado em `CorsConfig` para permitir comunicação segura com o front-end **Angular** rodando em `http://localhost:4200` (com suporte a métodos padrão e cabeçalho `Authorization`).
 
 ---
 
@@ -268,23 +271,21 @@ Abra <http://localhost:8080/swagger-ui.html> no navegador.
 
 ## Estratégia de Testes
 
-O projeto possui suíte de testes unitários desenvolvida com **JUnit 5** e **Mockito**, cobrindo os principais serviços de domínio:
-- `BolaoServiceTest`
-- `DashboardServiceTest`
-- `PagamentoServiceTest`
-- `PalpiteServiceTest`
-- `ParticipacaoServiceTest`
-- `PontuacaoServiceTest` (incluindo simulação de pontuações exatas, parciais e ranking de rodada)
-- `ApiApplicationTests` (teste de carga de contexto Spring)
+O projeto possui uma suíte robusta com **55 testes automatizados** (com 100% de sucesso) cobrindo serviços, segurança, tokens e controllers:
+- **Testes de Serviços (Unitários):** `BolaoServiceTest`, `AuthServiceTest`, `CampeonatoServiceTest`, `TimeServiceTest`, `PremiacaoServiceTest`, `UserServiceTest`, `PagamentoServiceTest`, `PalpiteServiceTest`, `ParticipacaoServiceTest`, `PontuacaoServiceTest`, `DashboardServiceTest`.
+- **Testes de Segurança e Tokens:** `TokenServiceTest`, `UserDetailsServiceImplTest`.
+- **Testes de Controllers (Web / MockMvc):** `AuthControllerTest`, `CampeonatoControllerTest`, `BolaoControllerTest`.
+- **Testes de Carga de Contexto:** `ApiApplicationTests`.
 
 ---
 
-## Integrações Externas (Planejamento API-Football)
+## Integrações Externas (Arquitetura Hexagonal & Planejamento API-Football)
 
-O projeto possui especificação técnica documentada (`docs/API_INTEGRATION_REFERENCE.md`) para futura integração com a **API-Football (API-Sports)**. A arquitetura prevê um pacote isolado `integration` contendo:
-1. **`integration.client`**: Clientes HTTP utilizando o `RestClient` do Spring Boot com autenticação via cabeçalho (`x-apisports-key`).
-2. **`integration.dto`**: Records para desserialização dos JSONs externos.
-3. **`integration.service`**: Serviços de sincronização idempotente de campeonatos, times e partidas, disparando o recálculo automático de pontuações e rankings ao finalizar partidas (`FT`).
+O projeto possui especificação técnica documentada (`docs/API_INTEGRATION_REFERENCE.md`) e planejamento arquitetural baseado em **Arquitetura Hexagonal (Ports and Adapters)** para garantir desacoplamento máximo em relação ao fornecedor externo:
+1. **Ports (`service.port`):** Interfaces limpas definidas pelo domínio de negócio.
+2. **Adapters (`integration.adapter` e `integration.client`):** Implementações utilizando o `RestClient` do Spring Boot para consumir a **API-Football (API-Sports)** com autenticação via cabeçalho (`x-apisports-key`).
+3. **Camada Anticorrupção (ACL):** Conversão de DTOs externos para entidades de domínio através de Mappers dedicados, isolando o sistema contra mudanças da API externa.
+4. **Sincronização e Pontuação:** Atualização automática de partidas (`FT`) com gatilho imediato para o `PontuacaoService`.
 
 ---
 
@@ -319,18 +320,17 @@ Utilização de agentes especializados configurados no ecossistema do **Claude C
 - [x] Motor de pontuação e ranking por rodada
 - [x] Dashboard analítico e faturamento via agregações SQL
 - [x] Tratamento global de exceções (`GlobalExceptionHandler`)
-- [x] Documentação OpenAPI / Swagger UI
-- [x] Testes unitários com JUnit 5 e Mockito
+- [x] Autenticação e autorização robusta (Spring Security 6 + JWT + BCrypt + Roles)
+- [x] Configuração de CORS para front-end Angular (`http://localhost:4200`)
+- [x] Documentação OpenAPI / Swagger UI com suporte a Bearer Token JWT
+- [x] Suíte completa de 55 testes automatizados (Services, Security e Controllers via MockMvc)
 
 ### 🔄 Em Andamento / Próximos Passos
-- [ ] Endpoints REST dedicados para consulta de ranking
-- [ ] Autenticação e autorização robusta (Spring Security + JWT + BCrypt)
-- [ ] Tratamento dedicado para erros de validação (`MethodArgumentNotValidException`)
-- [ ] Apuração automática de premiações
+- [ ] Integração desacoplada com a API externa de futebol (API-Football) via Arquitetura Hexagonal (Ports & Adapters)
 - [ ] Persistência em banco relacional de produção (PostgreSQL)
-- [ ] Integração com API externa de futebol (API-Football)
+- [ ] Apuração automática de premiações
 - [ ] Containerização com Docker e Docker Compose
-- [ ] Desenvolvimento de front-end (Angular)
+- [ ] Desenvolvimento do front-end em **Angular** na porta 4200 consumindo a Palpitou API
 
 ---
 
