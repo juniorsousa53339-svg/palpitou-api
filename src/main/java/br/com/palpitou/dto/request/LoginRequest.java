@@ -1,15 +1,13 @@
 package br.com.palpitou.dto.request;
 
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
 public record LoginRequest(
+    @NotBlank(message = "O e-mail é obrigatório")
+    @Email(message = "E-mail inválido")
+    String email,
 
-        @Email
-        @NotNull
-        String email,
-
-        @NotNull
-        String senha
-        ) {
-}
+    @NotBlank(message = "A senha é obrigatória")
+    String senha
+) {}
