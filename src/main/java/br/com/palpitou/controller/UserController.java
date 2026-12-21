@@ -3,7 +3,8 @@ package br.com.palpitou.controller;
 
 import br.com.palpitou.dto.putRequest.PutRequestUser;
 import br.com.palpitou.dto.putResponse.PutResponseUser;
-import br.com.palpitou.dto.request.UserRequest;
+import br.com.palpitou.dto.request.UserRequestAdim;
+import br.com.palpitou.dto.request.UserRequestPublic;
 import br.com.palpitou.dto.response.UserResponse;
 
 
@@ -27,7 +28,7 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<UserResponse> salvar(
-            @RequestBody @Valid UserRequest request) {
+            @RequestBody @Valid UserRequestPublic request) {
 
         UserResponse resposta = userService.salvar(request);
 
@@ -58,7 +59,7 @@ public class UserController {
     public ResponseEntity<UserResponse> atualizarAdmin(
 
             @PathVariable Long id,
-            @RequestBody @Valid UserRequest request
+            @RequestBody @Valid UserRequestAdim request
     ){
         var resposta = userService.updateAdmin(id, request);
         return ResponseEntity.ok(resposta);
