@@ -8,12 +8,14 @@ import br.com.palpitou.entity.User;
 import br.com.palpitou.mapper.PalpiteMapper;
 import br.com.palpitou.repository.JogoRepository;
 import br.com.palpitou.repository.PalpiteRepository;
-import br.com.palpitou.repository.UserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,13 +35,15 @@ public class PalpiteServiceTest {
     private JogoRepository jogoRepository;
 
     @Mock
-    private UserRepository userRepository;
-
-    @Mock
     private PalpiteMapper palpiteMapper;
 
     @InjectMocks
     private PalpiteService palpiteService;
+
+    @AfterEach
+    void limparContextoDeSeguranca() {
+        SecurityContextHolder.clearContext();
+    }
 
     @Test
     public void deveSalvarPalpiteComSucesso() {
@@ -56,7 +60,7 @@ public class PalpiteServiceTest {
             2,
             1,
             1L,
-            10L
+            99L
         );
 
         Palpite palpite = new Palpite();
@@ -73,15 +77,18 @@ public class PalpiteServiceTest {
             10L
         );
 
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user, null, List.of())
+        );
+
         when(jogoRepository.findById(1L)).thenReturn(Optional.of(jogo));
-        when(userRepository.findById(10L)).thenReturn(Optional.of(user));
         when(palpiteRepository.existsByUserIdAndJogoId(10L, 1L)).thenReturn(false);
         when(palpiteMapper.toEntity(request, jogo, user)).thenReturn(palpite);
         when(palpiteRepository.save(palpite)).thenReturn(palpite);
         when(palpiteMapper.toResponse(palpite)).thenReturn(responseEsperado);
 
         // ACT
-        PalpiteResponse response = palpiteService.salvar(request, jogoId);
+        PalpiteResponse response = palpiteService.salvar(request);
 
         // ASSERT
         assertNotNull(response);

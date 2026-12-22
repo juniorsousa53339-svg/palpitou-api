@@ -13,7 +13,22 @@ Documento gerado para registrar o estado atual da arquitetura, escopo funcional,
 
 ---
 
-## 2. Escopo Funcional
+## 2. Metodologia de Desenvolvimento
+
+O desenvolvedor está retomando Java após aproximadamente um mês focado em AWS e precisa recuperar a familiaridade com Java, Spring Boot e Spring Security. As próximas conversas devem seguir uma metodologia de mentoria prática e desenvolvimento colaborativo:
+
+- Comunicação objetiva, simples e conversacional.
+- Explicar o problema e os conceitos novos antes de pedir implementação.
+- Demonstrar exemplos pequenos quando o desenvolvedor ainda não conhecer uma API, sintaxe ou conceito.
+- Dividir cada feature em uma etapa pequena por vez e aguardar a participação do desenvolvedor.
+- Revisar as tentativas do desenvolvedor, explicando o que está correto, os erros e os ajustes necessários.
+- Não entregar implementações completas para simples cópia nem exigir que o desenvolvedor adivinhe conceitos ainda não apresentados.
+- Se houver confusão, interromper o avanço e reexplicar de forma mais simples.
+- Preservar a participação do desenvolvedor nas decisões técnicas e evitar complexidade desnecessária.
+- Ao concluir uma feature, consolidar brevemente o aprendizado, as decisões e os próximos passos.
+- Atualizar este documento e a documentação pertinente ao finalizar cada feature.
+
+## 3. Escopo Funcional
 
 - **Usuários (`User`):** Cadastro de participantes/administradores com controle de perfil (`Role`).
 - **Times (`Time`):** Cadastro de clubes de futebol (nome, escudo, sigla).
@@ -29,7 +44,7 @@ Documento gerado para registrar o estado atual da arquitetura, escopo funcional,
 
 ---
 
-## 3. Arquitetura Atual
+## 4. Arquitetura Atual
 
 A aplicação segue uma arquitetura em camadas padrão do Spring Boot:
 
@@ -43,7 +58,7 @@ A aplicação segue uma arquitetura em camadas padrão do Spring Boot:
 
 ---
 
-## 4. Tecnologias
+## 5. Tecnologias
 
 Confirmado no `pom.xml` e no código:
 - **Java:** 17
@@ -60,7 +75,7 @@ Confirmado no `pom.xml` e no código:
 
 ---
 
-## 5. Estado Atual (O que está implementado)
+## 6. Estado Atual (O que está implementado)
 
 - **Estrutura Completa de CRUDs:** Controllers, services, repositories, entidades e DTOs implementados para Usuários, Times, Campeonatos, Jogos, Bolões, Participações, Pagamentos, Palpites e Premiações.
 - **Dashboard:** Endpoints `/dashboard` e `/dashboard/boloes` funcionais.
@@ -80,7 +95,7 @@ Confirmado no `pom.xml` e no código:
 
 ---
 
-## 6. Regras de Negócio Confirmadas e Pendentes
+## 7. Regras de Negócio Confirmadas e Pendentes
 
 ### Confirmadas (por implementação):
 - **Pontuação por Palpite (`PontuacaoService`):**
@@ -101,12 +116,15 @@ Confirmado no `pom.xml` e no código:
 
 ---
 
-## 7. Pendências Técnicas
+## 8. Pendências Técnicas
 
 - **Segurança (Spring Security):**
   - JWT, BCrypt, sessão stateless e proteção inicial por roles já estão implementados.
   - O cadastro público foi separado do fluxo administrativo: `UserRegistrationRequest` não recebe `role` e o service atribui `Role.USER`.
-  - Ainda faltam testes de integração do `SecurityFilterChain` para comprovar respostas `401`/`403`, além de autorização por propriedade dos recursos.
+  - Na criação de palpites, o `PalpiteService` agora usa o `User` armazenado como `principal` no `SecurityContext` para definir o proprietário e ignora o `userId` enviado pelo cliente para essa finalidade.
+  - A validação de palpite duplicado usa a combinação do ID do usuário autenticado e do ID do jogo encontrado.
+  - Ainda faltam autorização por propriedade em consulta, alteração e exclusão de palpites, além da proteção equivalente em perfil, pagamentos e participações.
+  - Ainda faltam testes de integração do `SecurityFilterChain` para comprovar respostas `401`/`403` e validar JWT em contexto Spring real.
   - Ainda é necessário tratar de forma consistente tokens inválidos/expirados e revisar o segredo JWT padrão antes da homologação.
 - **Persistência:**
   - Atualmente utiliza H2 Database em memória (`jdbc:h2:mem:palpitou`). Necessário configurar suporte a banco relacional persistente (PostgreSQL/MySQL) para ambiente de produção.
@@ -118,10 +136,13 @@ Confirmado no `pom.xml` e no código:
 
 ### Ponto de Continuidade — última atualização
 
-- **Última feature concluída:** separação entre cadastro público e operações administrativas de usuários.
-- **Implementação verificada:** `UserRegistrationRequest` não possui `role`; `UserService` atribui `Role.USER`; `UserRequestAdmin` é usado no fluxo administrativo; o endpoint administrativo permanece protegido por `@PreAuthorize("hasRole('ADMIN')")`.
-- **Testes verificados:** `bash mvnw test -q` — 55 testes, 0 falhas, 0 erros e 0 ignorados.
-- **Estado Git:** alterações da feature e da documentação permanecem locais, sem commit; não descartar nem sobrescrever alterações existentes.
+- **Último bloco implementado:** associação do novo palpite ao usuário autenticado.
+- **Implementação verificada:** `PalpiteService.salvar(PalpiteRequest)` busca o jogo pelo `jogoId` do request, recupera o `User` do `Authentication` armazenado no `SecurityContextHolder`, valida duplicidade com `userAuth.getId()` e `jogo.getId()`, e passa esse `User` ao `PalpiteMapper`. O `userId` presente em `PalpiteRequest` permanece no contrato temporariamente, mas não define a propriedade.
+- **Controller alinhado:** `PalpiteController` chama `palpiteService.salvar(request)` sem receber ou confiar em um `jogoId` adicional.
+- **Testes verificados:** `bash mvnw -q -Dtest=PalpiteServiceTest test` e `bash mvnw -q test` — 55 testes, 0 falhas, 0 erros e 0 ignorados. O teste de criação usa `userId` diferente no request para comprovar que o usuário autenticado é utilizado e limpa o `SecurityContext` após cada teste.
+- **Estado Git:** existem alterações locais não commitadas em `PalpiteService`, `PalpiteController`, `PalpiteServiceTest` e este documento. Preservar essas alterações; não fazer commit, push ou descarte sem solicitação explícita.
+- **Limite do bloco atual:** ainda não foram implementadas autorização por propriedade em `buscar`, `update` e `delete` de palpites, nem proteção equivalente em perfil, pagamentos e participações.
+- **Decisão de autorização:** quando a autorização por propriedade for implementada, recurso inexistente ou pertencente a outro usuário deverá retornar `404 Not Found`, para não revelar a existência de IDs de terceiros.
 - **Próximas três features prioritárias:**
   1. Autorização por propriedade dos recursos — impedir IDOR/BOLA em perfil, palpites, pagamentos e participações.
   2. Testes de segurança e integração dos controllers — validar `401`, `403`, roles, JWT e `SecurityFilterChain` real.
@@ -132,7 +153,7 @@ Confirmado no `pom.xml` e no código:
 
 ---
 
-## 8. Roadmap Proposto
+## 9. Roadmap Proposto
 
 ### Fase 1: Fundação e Estrutura Básica (Concluído)
 - Configuração do project, entidades principais, repositories, serviços e DTOs de todas as entidades.
@@ -151,7 +172,7 @@ Confirmado no `pom.xml` e no código:
 
 ---
 
-## 9. Decisões e Cuidados
+## 10. Decisões e Cuidados
 
 - **Padrões de Código:** Manter a separação clara entre Entities, DTOs (Request/Response/Put) e Services. Respeitar as anotações do Lombok (`@Getter`, `@Setter`, `@NoArgsConstructor`, `@RequiredArgsConstructor`).
 - **Tratamento de Exceções:** Utilizar `BusinessRuleException` para violações de regras de negócio e `ResourceNotFoundException` para recursos não encontrados.

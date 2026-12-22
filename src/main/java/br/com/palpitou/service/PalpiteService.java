@@ -12,7 +12,6 @@ import br.com.palpitou.exception.ResourceNotFoundException;
 import br.com.palpitou.mapper.PalpiteMapper;
 import br.com.palpitou.repository.JogoRepository;
 import br.com.palpitou.repository.PalpiteRepository;
-import br.com.palpitou.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -28,7 +27,6 @@ public class PalpiteService {
     private final PalpiteRepository palpiteRepository;
     private final JogoRepository jogoRepository;
     private final PalpiteMapper palpiteMapper;
-    private final UserRepository userRepository;
 
     // =========================
     // Métodos auxiliareS
@@ -46,17 +44,11 @@ public class PalpiteService {
                         new ResourceNotFoundException("Palpite não encontrado!"));
     }
 
-    private User buscarUser(Long id) {
-        return userRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Usuário não encontrado!"));
-    }
-
     // =======================
     // CRUDD
     // =======================
 
-    public PalpiteResponse salvar(PalpiteRequest palpiteRequest, Long jogoId) {
+    public PalpiteResponse salvar(PalpiteRequest palpiteRequest) {
 
         Jogo jogo =
                 buscarJogo(palpiteRequest.jogoId());
@@ -66,12 +58,10 @@ public class PalpiteService {
 
         User userAuth = (User) authentication.getPrincipal();
 
-        Long userId = userAuth.getId();
-
-        validarPalpiteDuplicado
-                (jogoId,userId);
-
-
+        validarPalpiteDuplicado(
+                userAuth.getId(),
+                jogo.getId()
+        );
 
         validarSeJogoComecou(jogo.getDataHora());
 
