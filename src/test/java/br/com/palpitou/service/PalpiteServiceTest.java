@@ -81,7 +81,7 @@ public class PalpiteServiceTest {
         when(palpiteMapper.toResponse(palpite)).thenReturn(responseEsperado);
 
         // ACT
-        PalpiteResponse response = palpiteService.salvar(request);
+        PalpiteResponse response = palpiteService.salvar(request, jogoId);
 
         // ASSERT
         assertNotNull(response);

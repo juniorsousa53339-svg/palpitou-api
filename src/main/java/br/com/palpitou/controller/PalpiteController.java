@@ -25,7 +25,7 @@ public class PalpiteController {
             @RequestBody @Valid PalpiteRequest request){
 
         PalpiteResponse response =
-                palpiteService.salvar(request);
+                palpiteService.salvar(request, jogoId);
 
         return ResponseEntity.ok(response);
     }

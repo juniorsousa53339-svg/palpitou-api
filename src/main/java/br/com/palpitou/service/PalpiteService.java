@@ -14,6 +14,8 @@ import br.com.palpitou.repository.JogoRepository;
 import br.com.palpitou.repository.PalpiteRepository;
 import br.com.palpitou.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -54,17 +56,22 @@ public class PalpiteService {
     // CRUDD
     // =======================
 
-    public PalpiteResponse salvar(PalpiteRequest palpiteRequest) {
+    public PalpiteResponse salvar(PalpiteRequest palpiteRequest, Long jogoId) {
 
         Jogo jogo =
                 buscarJogo(palpiteRequest.jogoId());
 
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
 
-        User user =
-                buscarUser(palpiteRequest.userId());
+        User userAuth = (User) authentication.getPrincipal();
+
+        Long userId = userAuth.getId();
 
         validarPalpiteDuplicado
-                (palpiteRequest);
+                (jogoId,userId);
+
+
 
         validarSeJogoComecou(jogo.getDataHora());
 
@@ -72,7 +79,7 @@ public class PalpiteService {
                 palpiteMapper.toEntity(
                         palpiteRequest,
                         jogo,
-                        user
+                        userAuth
                 );
 
         Palpite palpiteSalvo =
@@ -124,15 +131,11 @@ public class PalpiteService {
     // Regras de negócio
     // =========================
 
-    private void validarPalpiteDuplicado(PalpiteRequest request) {
-
-        if (palpiteRepository.existsByUserIdAndJogoId(
-                request.userId(),
-                request.jogoId())
-        ) {
+    private void validarPalpiteDuplicado(Long userId, Long jogoId) {
+        if (palpiteRepository.existsByUserIdAndJogoId(userId, jogoId)) {
             throw new BusinessRuleException(
-                    "O usuário já possui um " +
-                            "palpite para este jogo.");
+                    "O usuário já possui um palpite para este jogo."
+            );
         }
     }
 
