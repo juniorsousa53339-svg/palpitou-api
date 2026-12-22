@@ -74,7 +74,7 @@ O **Palpitou API** resolve essas dores centralizando a governança do bolão, au
 | API REST | Spring Web MVC | Padrão RESTful |
 | Persistência | Spring Data JPA / Hibernate | Mapeamento relacional ORM |
 | Validação | Jakarta Bean Validation | Anotações `@NotNull`, `@NotBlank`, `@Email` |
-| Segurança | Spring Security | Configuração inicial de segurança |
+| Segurança | Spring Security | JWT, BCrypt, sessão stateless e autorização inicial por roles |
 | Banco de Dados | H2 Database | Em memória (desenvolvimento e testes) |
 | Documentação | Springdoc OpenAPI / Swagger UI | v2.8.9 (`/swagger-ui.html`) |
 | Produtividade | Lombok | Redução de boilerplate (`@Getter`, `@Setter`, etc.) |
@@ -320,8 +320,11 @@ Utilização de agentes especializados configurados no ecossistema do **Claude C
 - [x] Motor de pontuação e ranking por rodada
 - [x] Dashboard analítico e faturamento via agregações SQL
 - [x] Tratamento global de exceções (`GlobalExceptionHandler`)
-- [x] Autenticação e autorização robusta (Spring Security 6 + JWT + BCrypt + Roles)
+- [x] Autenticação inicial com JWT, BCrypt, sessão stateless e roles
+- [x] Separação entre cadastro público e atualização administrativa de usuários
+- [x] Cadastro público sem role controlada pelo cliente; novos usuários recebem `Role.USER`
 - [x] Configuração de CORS para front-end Angular (`http://localhost:4200`)
+- [ ] Autorização por propriedade dos recursos e testes ponta a ponta do SecurityFilterChain
 - [x] Documentação OpenAPI / Swagger UI com suporte a Bearer Token JWT
 - [x] Suíte completa de 55 testes automatizados (Services, Security e Controllers via MockMvc)
 

@@ -40,3 +40,12 @@ Este documento registra as decisões técnicas e arquiteturais tomadas no decorr
 - **Decisão:** Utilizar anotações do Spring Validation (`@Valid`, `@NotBlank`, `@NotNull`, `@Email`) e criar exceções personalizadas (`BusinessRuleException`, `ResourceNotFoundException`) tratadas centralmente por `GlobalExceptionHandler`.
 - **Justificativa:** Padroniza as respostas de erro da API, evita dados corrompidos no banco de dados e mantém os controllers limpos de lógica de validação complexa.
 - **Consequências:** Respostas HTTP consistentes (ex: 400 Bad Request, 404 Not Found, 422 Unprocessable Entity) para os clientes da API.
+
+---
+
+## ADR-005: Separação entre Cadastro Público e Operações Administrativas de Usuários
+
+- **Contexto:** O cadastro público utilizava um DTO que aceitava `Role`, permitindo que o cliente tentasse criar usuários administrativos. O mesmo contrato também era reutilizado em operações administrativas.
+- **Decisão:** Separar os contratos de entrada em `UserRegistrationRequest`, sem `role`, e `UserRequestAdmin`, com `role` para operações administrativas. O cadastro público sempre recebe `Role.USER` definido pelo `UserService`. O endpoint administrativo permanece protegido por `@PreAuthorize("hasRole('ADMIN')")`.
+- **Justificativa:** Privilégios não devem ser controlados pelo cliente. DTOs separados reduzem a superfície de entrada e tornam explícita a diferença entre cadastro público e operação administrativa. A definição da role é uma regra de negócio do backend.
+- **Consequências:** O frontend público não envia `role`; a API passa a possuir contratos diferentes para operações com níveis de confiança diferentes. A autorização por propriedade e os testes de segurança ponta a ponta ainda são pendências da fase de segurança.

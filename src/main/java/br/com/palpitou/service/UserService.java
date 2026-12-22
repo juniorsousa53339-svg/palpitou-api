@@ -2,8 +2,9 @@ package br.com.palpitou.service;
 
 import br.com.palpitou.dto.putRequest.PutRequestUser;
 import br.com.palpitou.dto.putResponse.PutResponseUser;
-import br.com.palpitou.dto.request.UserRequestAdim;
-import br.com.palpitou.dto.request.UserRequestPublic;
+import br.com.palpitou.dto.request.UserRequestAdmin;
+import br.com.palpitou.dto.request.UserRegistrationRequest;
+import br.com.palpitou.enums.Role;
 import br.com.palpitou.dto.response.UserResponse;
 import br.com.palpitou.entity.User;
 import br.com.palpitou.exception.BusinessRuleException;
@@ -47,16 +48,15 @@ public class UserService {
     // CRUD
     // =========================
 
-    public UserResponse salvar(UserRequestPublic request) {
+    public UserResponse salvar(UserRegistrationRequest request) {
 
         if (userRepository.existsByEmail(request.email())) {
             throw new BusinessRuleException("E-mail já cadastrado.");
         }
 
         User user = userMapper.toEntityPublic(request);
-
-        user.setSenha(passwordEncoder.
-                encode(request.senha()));
+        user.setRole(Role.USER);
+        user.setSenha(passwordEncoder.encode(request.senha()));
 
         User userSalvo =
                 userRepository.save(user);
@@ -100,7 +100,7 @@ public class UserService {
         return userMapper.toPut(userAtualizado);
     }
 
-    public UserResponse updateAdmin(Long id, UserRequestAdim request) {
+    public UserResponse updateAdmin(Long id, UserRequestAdmin request) {
         User userBd = buscarUser(id);
 
         validarEmailUnico(request.email(), userBd.getEmail());

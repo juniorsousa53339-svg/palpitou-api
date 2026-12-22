@@ -1,14 +1,12 @@
 package br.com.palpitou.dto.request;
 
 import br.com.palpitou.enums.Role;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-public record UserRequestAdim(
+public record UserRequestAdmin(
 
         @NotBlank(message = "O nome é obrigatório")
         String nome,
@@ -22,7 +20,7 @@ public record UserRequestAdim(
         @Pattern(regexp = "^(?=.*[a-z]).+$", message = "A senha deve conter pelo menos uma letra minúscula")
         String senha,
 
-        @Enumerated(EnumType.STRING)
+        @jakarta.validation.constraints.NotNull(message = "A role é obrigatória")
         Role role
 
 ) {

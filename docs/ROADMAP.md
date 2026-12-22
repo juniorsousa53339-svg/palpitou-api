@@ -16,7 +16,7 @@ Este documento detalha o planejamento por fases para o desenvolvimento da API do
 
 ---
 
-## Fase 2 — Segurança e Autenticação (Planejado / Em andamento)
+## Fase 2 — Segurança e Autenticação (Em andamento)
 
 - **Objetivo:** Garantir a segurança da API, protegendo rotas, dados de usuários e transações.
 - **Tarefas:**
@@ -26,10 +26,30 @@ Este documento detalha o planejamento por fases para o desenvolvimento da API do
   - Proteger endpoints administrativos e de usuários.
   - Validar autorização sobre recursos individuais (ex: apenas o dono altera seu palpite ou bolão).
   - Revisar e endurecer a configuração do Spring Security (substituindo o `permitAll()` atual).
-- **Critérios de conclusão:**
-  - Autenticação funcional via endpoint de login gerando token JWT.
-  - Endpoints protegidos por roles e propriedade de recursos.
-  - Testes de segurança cobrindo cenários autenticados e não autenticados.
+- **Concluído nesta fase:**
+  - BCrypt configurado para senhas.
+  - Login com geração de JWT.
+  - Sessão stateless e filtro JWT.
+  - Proteção inicial de endpoints administrativos por `@PreAuthorize`.
+  - Separação entre cadastro público (`UserRegistrationRequest`) e atualização administrativa (`UserRequestAdmin`).
+  - Cadastro público sem `role`; o `UserService` atribui `Role.USER`.
+- **Critérios de conclusão restantes:**
+  - Validar autorização por propriedade dos recursos.
+  - Adicionar testes de segurança com contexto Spring real para cenários autenticados, não autenticados e acesso proibido.
+  - Tratar tokens inválidos/expirados com resposta `401` consistente.
+
+---
+
+## Próximo ponto de execução
+
+A próxima feature deve ser **autorização por propriedade dos recursos**. O objetivo é impedir que um usuário autenticado acesse ou altere dados de outro manipulando IDs, especialmente em perfis, palpites, pagamentos e participações.
+
+Depois dela, priorizar:
+
+1. Testes de segurança e integração dos controllers (`401`, `403`, JWT e `SecurityFilterChain`).
+2. Integridade de dados e preparação da persistência (constraints, transações, BCrypt e PostgreSQL).
+
+Na retomada, consulte primeiro `docs/PROJECT_CONTEXT.md`, especialmente a seção **Ponto de Continuidade**, e este roadmap. Não repetir a análise completa do projeto sem uma inconsistência que justifique isso.
 
 ---
 

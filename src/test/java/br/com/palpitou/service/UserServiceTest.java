@@ -2,7 +2,8 @@ package br.com.palpitou.service;
 
 import br.com.palpitou.dto.putRequest.PutRequestUser;
 import br.com.palpitou.dto.putResponse.PutResponseUser;
-import br.com.palpitou.dto.request.UserRequest;
+import br.com.palpitou.dto.request.UserRequestAdmin;
+import br.com.palpitou.dto.request.UserRegistrationRequest;
 import br.com.palpitou.dto.response.UserResponse;
 import br.com.palpitou.entity.User;
 import br.com.palpitou.enums.Role;
@@ -41,18 +42,18 @@ public class UserServiceTest {
     @Test
     public void deveSalvarUserComSucesso() {
         // ARRANGE: Requisição válida de usuário
-        UserRequest request = new UserRequest("João Silva", "joao@email.com", "senha123", Role.USER);
+        UserRegistrationRequest request = new UserRegistrationRequest("João Silva", "joao@email.com", "senha123");
         User user = new User();
         user.setId(1L);
         user.setNome("João Silva");
         user.setEmail("joao@email.com");
         user.setSenha("encodedSenha");
-        user.setRole(Role.USER);
+        user.setRole(null);
 
         UserResponse responseEsperado = new UserResponse("João Silva", "joao@email.com", Role.USER);
 
         when(userRepository.existsByEmail("joao@email.com")).thenReturn(false);
-        when(userMapper.toEntity(request)).thenReturn(user);
+        when(userMapper.toEntityPublic(request)).thenReturn(user);
         when(passwordEncoder.encode("senha123")).thenReturn("encodedSenha");
         when(userRepository.save(user)).thenReturn(user);
         when(userMapper.toResponse(user)).thenReturn(responseEsperado);
@@ -60,7 +61,8 @@ public class UserServiceTest {
         // ACT: Salvar usuário
         UserResponse response = userService.salvar(request);
 
-        // ASSERT: Validar resposta
+        // ASSERT: O cadastro público sempre recebe Role.USER definida pelo service
+        assertEquals(Role.USER, user.getRole());
         assertNotNull(response);
         assertEquals("João Silva", response.nome());
         assertEquals("joao@email.com", response.email());
@@ -70,7 +72,7 @@ public class UserServiceTest {
     @Test
     public void deveLancarBusinessRuleExceptionQuandoEmailUserJaExistir() {
         // ARRANGE: E-mail já cadastrado
-        UserRequest request = new UserRequest("João Silva", "joao@email.com", "senha123", Role.USER);
+        UserRegistrationRequest request = new UserRegistrationRequest("João Silva", "joao@email.com", "senha123");
 
         when(userRepository.existsByEmail("joao@email.com")).thenReturn(true);
 
@@ -173,7 +175,7 @@ public class UserServiceTest {
     public void deveAtualizarAdminComSucesso() {
         // ARRANGE: Atualização de dados por Admin (UserRequest)
         Long id = 1L;
-        UserRequest request = new UserRequest("Admin Atualizado", "admin@email.com", "senhaAdmin123", Role.ADMIN);
+        UserRequestAdmin request = new UserRequestAdmin("Admin Atualizado", "admin@email.com", "senhaAdmin123", Role.ADMIN);
         User user = new User();
         user.setId(id);
         user.setNome("Admin");

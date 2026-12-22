@@ -65,14 +65,18 @@ Confirmado no `pom.xml` e no código:
 - **Estrutura Completa de CRUDs:** Controllers, services, repositories, entidades e DTOs implementados para Usuários, Times, Campeonatos, Jogos, Bolões, Participações, Pagamentos, Palpites e Premiações.
 - **Dashboard:** Endpoints `/dashboard` e `/dashboard/boloes` funcionais.
 - **Cálculo de Pontuação (`PontuacaoService`):** Lógica implementada para pontuar palpites com base em regras de placar exato, vencedor com gols exatos, vencedor simples e empate.
-- **Testes Unitários de Serviços:**
-  - `BolaoServiceTest`
-  - `DashboardServiceTest`
-  - `PagamentoServiceTest`
-  - `PalpiteServiceTest`
-  - `ParticipacaoServiceTest`
-  - `PontuacaoServiceTest`
-  - `ApiApplicationTests`
+- **Testes automatizados:**
+  - Testes unitários de serviços: `BolaoServiceTest`, `AuthServiceTest`, `CampeonatoServiceTest`, `DashboardServiceTest`, `PagamentoServiceTest`, `PalpiteServiceTest`, `ParticipacaoServiceTest`, `PontuacaoServiceTest`, `PremiacaoServiceTest`, `TimeServiceTest` e `UserServiceTest`.
+  - Testes de segurança/token: `TokenServiceTest` e `UserDetailsServiceImplTest`.
+  - Testes de controllers: `AuthControllerTest`, `BolaoControllerTest` e `CampeonatoControllerTest`.
+  - Teste de carga do contexto: `ApiApplicationTests`.
+  - Última execução verificada: **55 testes, 0 falhas, 0 erros e 0 ignorados**.
+
+- **Separação do cadastro de usuários:**
+  - Cadastro público utiliza `UserRegistrationRequest`, sem campo `role`.
+  - O `UserService` define `Role.USER` no cadastro público.
+  - Operação administrativa utiliza `UserRequestAdmin` e permanece protegida por `@PreAuthorize("hasRole('ADMIN')")` em `UserController`.
+  - O `UserMapper` possui mapeamentos separados para os contextos público e administrativo, sem criptografar a senha; a criptografia permanece no service.
 
 ---
 
@@ -100,13 +104,31 @@ Confirmado no `pom.xml` e no código:
 ## 7. Pendências Técnicas
 
 - **Segurança (Spring Security):**
-  - Atualmente a configuração (`SecurityConfig`) desativa CSRF e permite todas as requisições (`anyRequest().permitAll()`). Necessário implementar autenticação JWT/Session, criptografia de senhas (BCrypt) e controle de acesso baseado em papéis (`Role`).
+  - JWT, BCrypt, sessão stateless e proteção inicial por roles já estão implementados.
+  - O cadastro público foi separado do fluxo administrativo: `UserRegistrationRequest` não recebe `role` e o service atribui `Role.USER`.
+  - Ainda faltam testes de integração do `SecurityFilterChain` para comprovar respostas `401`/`403`, além de autorização por propriedade dos recursos.
+  - Ainda é necessário tratar de forma consistente tokens inválidos/expirados e revisar o segredo JWT padrão antes da homologação.
 - **Persistência:**
   - Atualmente utiliza H2 Database em memória (`jdbc:h2:mem:palpitou`). Necessário configurar suporte a banco relacional persistente (PostgreSQL/MySQL) para ambiente de produção.
+  - A coluna de senha e demais constraints devem ser validadas para o tamanho de hashes BCrypt e regras de integridade.
 - **Validação de Erros:**
   - Tratamento de exceções consolidado via `GlobalExceptionHandler`, mas necessita revisão de códigos de status HTTP e mensagens de erro padronizadas.
 - **Testes:**
-  - Existem testes unitários para a camada de serviço, mas faltam testes de integração para controllers e repositórios.
+  - A suíte atual possui 55 testes aprovados, mas faltam testes de integração para os controllers restantes, segurança real, repositórios e integração externa.
+
+### Ponto de Continuidade — última atualização
+
+- **Última feature concluída:** separação entre cadastro público e operações administrativas de usuários.
+- **Implementação verificada:** `UserRegistrationRequest` não possui `role`; `UserService` atribui `Role.USER`; `UserRequestAdmin` é usado no fluxo administrativo; o endpoint administrativo permanece protegido por `@PreAuthorize("hasRole('ADMIN')")`.
+- **Testes verificados:** `bash mvnw test -q` — 55 testes, 0 falhas, 0 erros e 0 ignorados.
+- **Estado Git:** alterações da feature e da documentação permanecem locais, sem commit; não descartar nem sobrescrever alterações existentes.
+- **Próximas três features prioritárias:**
+  1. Autorização por propriedade dos recursos — impedir IDOR/BOLA em perfil, palpites, pagamentos e participações.
+  2. Testes de segurança e integração dos controllers — validar `401`, `403`, roles, JWT e `SecurityFilterChain` real.
+  3. Integridade de dados e preparação da persistência — corrigir constraints, revisar transações, validar BCrypt e preparar PostgreSQL.
+- **Próxima feature indicada:** autorização por propriedade dos recursos.
+
+**Instrução para continuidade:** na próxima sessão, consultar primeiro este documento e `docs/ROADMAP.md`. Usar este ponto de continuidade sem repetir a análise completa do projeto; fazer somente verificações pontuais quando houver dúvida ou inconsistência. Após confirmar o estado local, apresentar as três prioridades acima e indicar diretamente a autorização por propriedade como próxima feature.
 
 ---
 
