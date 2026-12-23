@@ -55,16 +55,18 @@ public class PagamentoService {
     // =========================
 
     public PagamentoResponse salvar(PagamentoRequest request) {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
 
-       User user =
-               buscarUser(request.userId());
+        User userAuth =
+                (User) authentication.getPrincipal();
 
        Bolao bolao =
                buscarBolao(request.bolaoId());
 
         Pagamento pagamento = pagamentoMapper.toEntity(
                 request,
-                user,
+                userAuth,
                 bolao
         );
 

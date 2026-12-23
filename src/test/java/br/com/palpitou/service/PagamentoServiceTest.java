@@ -25,6 +25,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.notNull;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -57,6 +58,10 @@ public class PagamentoServiceTest {
         usuario.setId(5L);
         usuario.setNome("Carlos");
 
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(usuario,null, List.of())
+        );
+
         Bolao bolao = new Bolao();
         bolao.setId(9L);
         bolao.setNome("Bolão do Verão");
@@ -65,7 +70,7 @@ public class PagamentoServiceTest {
             new BigDecimal("80.00"),
             "Carlos",
             "comprovante-123",
-            5L,
+            99L,
             9L
         );
 
@@ -85,7 +90,6 @@ public class PagamentoServiceTest {
             "comprovante-123"
         );
 
-        when(userRepository.findById(5L)).thenReturn(Optional.of(usuario));
         when(bolaoRepository.findById(9L)).thenReturn(Optional.of(bolao));
         when(pagamentoMapper.toEntity(request, usuario, bolao)).thenReturn(pagamento);
         when(pagamentoRepository.save(pagamento)).thenReturn(pagamento);
