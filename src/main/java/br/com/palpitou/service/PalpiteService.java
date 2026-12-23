@@ -81,6 +81,15 @@ public class PalpiteService {
 
     public PalpiteResponse buscar(Long id) {
         Palpite palpite = buscarPalpite(id);
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        User userAuth = (User) authentication.getPrincipal();
+
+        if (!palpite.getUser().getId().equals(userAuth.getId())){
+           throw new ResourceNotFoundException("Palpite não encontrado!");
+        }
         return palpiteMapper.toResponse(palpite);
     }
 

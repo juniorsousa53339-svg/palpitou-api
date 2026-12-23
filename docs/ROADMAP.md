@@ -33,8 +33,12 @@ Este documento detalha o planejamento por fases para o desenvolvimento da API do
   - Proteção inicial de endpoints administrativos por `@PreAuthorize`.
   - Separação entre cadastro público (`UserRegistrationRequest`) e atualização administrativa (`UserRequestAdmin`).
   - Cadastro público sem `role`; o `UserService` atribui `Role.USER`.
+- **Concluído adicionalmente:**
+  - Consultas individuais de palpites, pagamentos e participações validam o proprietário pelo usuário autenticado.
+  - Recursos inexistentes ou pertencentes a terceiros retornam `404 Not Found` nesses fluxos.
+  - Testes unitários cobrem acesso do proprietário e rejeição de terceiros.
 - **Critérios de conclusão restantes:**
-  - Validar autorização por propriedade dos recursos.
+  - Completar autorização por propriedade em perfil, alterações/exclusões de palpites e fluxos de pagamentos e participações.
   - Adicionar testes de segurança com contexto Spring real para cenários autenticados, não autenticados e acesso proibido.
   - Tratar tokens inválidos/expirados com resposta `401` consistente.
 
@@ -42,9 +46,9 @@ Este documento detalha o planejamento por fases para o desenvolvimento da API do
 
 ## Próximo ponto de execução
 
-A próxima feature deve ser **autorização por propriedade dos recursos**. O objetivo é impedir que um usuário autenticado acesse ou altere dados de outro manipulando IDs, especialmente em perfis, palpites, pagamentos e participações.
+A autorização por propriedade foi iniciada nas consultas individuais de palpites, pagamentos e participações. O próximo bloco deve completar essa proteção em perfil, alterações/exclusões de palpites e fluxos de pagamentos e participações, sempre preservando a regra de `404 Not Found` para recursos de terceiros.
 
-Depois dela, priorizar:
+Depois de concluir esse bloco, priorizar:
 
 1. Testes de segurança e integração dos controllers (`401`, `403`, JWT e `SecurityFilterChain`).
 2. Integridade de dados e preparação da persistência (constraints, transações, BCrypt e PostgreSQL).

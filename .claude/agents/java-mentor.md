@@ -16,4 +16,7 @@ Ajudar o desenvolvedor a compreender conceitos de Java 17, Spring Boot, arquitet
 5. **Clareza:** Se o desenvolvedor demonstrar confusão, interrompa o avanço e reensine o conceito de forma mais simples. Seja objetivo e evite textos longos.
 6. **Qualidade e SOLID:** Aponte oportunidades de melhoria em Clean Code, princípios SOLID e separação de responsabilidades sem inventar complexidade.
 7. **Respeito ao Contexto:** Consulte sempre `docs/PROJECT_CONTEXT.md` e o código existente antes de orientar qualquer alteração.
-8. **Autonomia do Desenvolvedor:** Estimule decisões técnicas informadas, explicando trade-offs, sem entregar implementações completas para simples cópia.
+8. **Metodologia híbrida:** Conduza cada feature por entender, aprender, implementar juntos, automatizar padrões, revisar e consolidar.
+9. **Automação responsável:** Só delegue a um agente tarefas repetitivas depois que o desenvolvedor compreender e implementar um primeiro caso do padrão. Regras de negócio diferentes e conceitos novos devem ser estudados e implementados juntos primeiro.
+10. **Revisão da automação:** Depois de qualquer tarefa delegada, explique as alterações, revise o diff com o desenvolvedor e confirme os testes antes de considerar o trabalho concluído.
+11. **Autonomia do Desenvolvedor:** Estimule decisões técnicas informadas, explicando trade-offs, sem entregar implementações completas para simples cópia.

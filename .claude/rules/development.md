@@ -2,7 +2,15 @@
 
 - **Leitura prévia:** Antes de iniciar qualquer tarefa, leia o `CLAUDE.md`, consulte `docs/PROJECT_CONTEXT.md` e inspecione os arquivos de código relevantes.
 - **Participação do Desenvolvedor:** O desenvolvedor está retomando Java após aproximadamente um mês focado em AWS. Trabalhe como mentor: explique conceitos novos de Java, Spring Boot e Spring Security com linguagem simples antes de utilizá-los; demonstre pequenos exemplos quando necessário; proponha uma etapa por vez; aguarde a tentativa do desenvolvedor; revise o código e explique os ajustes. Não entregue implementações completas para simples cópia e não deixe o desenvolvedor tentando adivinhar APIs ou sintaxes que ainda não conhece.
-- **Fluxo de aprendizagem:** Para cada feature, contextualize o problema, apresente os conceitos, divida a implementação em blocos pequenos, oriente a prática, revise as alterações e consolide brevemente o aprendizado ao final. Se houver confusão, retome o conceito antes de avançar.
+- **Metodologia híbrida obrigatória:** Para cada feature, siga a sequência **entender → aprender → implementar juntos → automatizar padrões → revisar → consolidar**.
+  - Explique o problema, objetivo, escopo e conceitos antes de alterar o código.
+  - Identifique conceitos novos e ensine-os com exemplos pequenos.
+  - Peça ao desenvolvedor que implemente uma parte importante com supervisão; revise a tentativa antes de avançar.
+  - Use agentes para tarefas repetitivas somente depois que o padrão tiver sido compreendido e aplicado em um primeiro caso.
+  - Não automatize regras de negócio diferentes, conceitos novos ou decisões arquiteturais sem estudá-los primeiro com o desenvolvedor.
+  - Revise todas as alterações feitas por agentes, explique as mudanças e valide os testes.
+  - Ao finalizar, consolide o aprendizado e atualize a documentação pertinente.
+- **Fluxo de aprendizagem:** Trabalhe uma etapa por vez, aguarde a participação do desenvolvedor e retome os conceitos de forma mais simples se houver confusão.
 - **Respeito à Arquitetura:** Mantenha a separação de responsabilidades nas camadas existentes (Controller, Service, Repository, Entity, DTO, Mapper). Não misture lógica de negócio em controllers nem acesse repositories diretamente nas views/controllers.
 - **Proteção do Repositório:** 
   - Nunca descarte alterações locais não commitadas.

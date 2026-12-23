@@ -13,20 +13,18 @@ Documento gerado para registrar o estado atual da arquitetura, escopo funcional,
 
 ---
 
-## 2. Metodologia de Desenvolvimento
+## 2. Metodologia híbrida de desenvolvimento
 
-O desenvolvedor está retomando Java após aproximadamente um mês focado em AWS e precisa recuperar a familiaridade com Java, Spring Boot e Spring Security. As próximas conversas devem seguir uma metodologia de mentoria prática e desenvolvimento colaborativo:
+O projeto segue o modelo **aprendizado supervisionado + automação inteligente**, preservando a autonomia do desenvolvedor e sua responsabilidade pelas decisões técnicas:
 
-- Comunicação objetiva, simples e conversacional.
-- Explicar o problema e os conceitos novos antes de pedir implementação.
-- Demonstrar exemplos pequenos quando o desenvolvedor ainda não conhecer uma API, sintaxe ou conceito.
-- Dividir cada feature em uma etapa pequena por vez e aguardar a participação do desenvolvedor.
-- Revisar as tentativas do desenvolvedor, explicando o que está correto, os erros e os ajustes necessários.
-- Não entregar implementações completas para simples cópia nem exigir que o desenvolvedor adivinhe conceitos ainda não apresentados.
-- Se houver confusão, interromper o avanço e reexplicar de forma mais simples.
-- Preservar a participação do desenvolvedor nas decisões técnicas e evitar complexidade desnecessária.
-- Ao concluir uma feature, consolidar brevemente o aprendizado, as decisões e os próximos passos.
-- Atualizar este documento e a documentação pertinente ao finalizar cada feature.
+1. **Entender:** explicar problema, objetivo, escopo e conceitos da feature.
+2. **Aprender:** ensinar os conceitos novos antes da implementação.
+3. **Implementar juntos:** o desenvolvedor implementa uma parte importante com supervisão e revisão.
+4. **Automatizar:** após compreender e aplicar o primeiro caso, delegar somente tarefas repetitivas que sigam o padrão aprendido.
+5. **Revisar:** analisar com o desenvolvedor todas as alterações feitas por agentes, incluindo arquitetura, regras, diff e testes.
+6. **Consolidar:** registrar aprendizado, padrões, decisões e atualizar a documentação.
+
+Regras de negócio diferentes, conceitos novos e decisões arquiteturais não devem ser automatizados imediatamente. Devem ser estudados e implementados juntos primeiro. A comunicação deve ser objetiva, simples e conversacional, com uma etapa por vez e sem entregar implementações completas para simples cópia.
 
 ## 3. Escopo Funcional
 
@@ -85,7 +83,7 @@ Confirmado no `pom.xml` e no código:
   - Testes de segurança/token: `TokenServiceTest` e `UserDetailsServiceImplTest`.
   - Testes de controllers: `AuthControllerTest`, `BolaoControllerTest` e `CampeonatoControllerTest`.
   - Teste de carga do contexto: `ApiApplicationTests`.
-  - Última execução verificada: **55 testes, 0 falhas, 0 erros e 0 ignorados**.
+  - Última execução verificada: **57 testes, 0 falhas, 0 erros e 0 ignorados**.
 
 - **Separação do cadastro de usuários:**
   - Cadastro público utiliza `UserRegistrationRequest`, sem campo `role`.
@@ -123,7 +121,8 @@ Confirmado no `pom.xml` e no código:
   - O cadastro público foi separado do fluxo administrativo: `UserRegistrationRequest` não recebe `role` e o service atribui `Role.USER`.
   - Na criação de palpites, o `PalpiteService` agora usa o `User` armazenado como `principal` no `SecurityContext` para definir o proprietário e ignora o `userId` enviado pelo cliente para essa finalidade.
   - A validação de palpite duplicado usa a combinação do ID do usuário autenticado e do ID do jogo encontrado.
-  - Ainda faltam autorização por propriedade em consulta, alteração e exclusão de palpites, além da proteção equivalente em perfil, pagamentos e participações.
+  - A autorização por propriedade foi implementada nas consultas individuais de palpites, pagamentos e participações, com `404 Not Found` para recursos de terceiros.
+  - Ainda faltam autorização por propriedade em alteração e exclusão de palpites, proteção do perfil e proteção equivalente nos fluxos de criação, alteração e exclusão de pagamentos e participações.
   - Ainda faltam testes de integração do `SecurityFilterChain` para comprovar respostas `401`/`403` e validar JWT em contexto Spring real.
   - Ainda é necessário tratar de forma consistente tokens inválidos/expirados e revisar o segredo JWT padrão antes da homologação.
 - **Persistência:**
@@ -132,17 +131,16 @@ Confirmado no `pom.xml` e no código:
 - **Validação de Erros:**
   - Tratamento de exceções consolidado via `GlobalExceptionHandler`, mas necessita revisão de códigos de status HTTP e mensagens de erro padronizadas.
 - **Testes:**
-  - A suíte atual possui 55 testes aprovados, mas faltam testes de integração para os controllers restantes, segurança real, repositórios e integração externa.
+  - A suíte atual possui 57 testes aprovados, mas faltam testes de integração para os controllers restantes, segurança real, repositórios e integração externa.
 
 ### Ponto de Continuidade — última atualização
 
-- **Último bloco implementado:** associação do novo palpite ao usuário autenticado.
-- **Implementação verificada:** `PalpiteService.salvar(PalpiteRequest)` busca o jogo pelo `jogoId` do request, recupera o `User` do `Authentication` armazenado no `SecurityContextHolder`, valida duplicidade com `userAuth.getId()` e `jogo.getId()`, e passa esse `User` ao `PalpiteMapper`. O `userId` presente em `PalpiteRequest` permanece no contrato temporariamente, mas não define a propriedade.
-- **Controller alinhado:** `PalpiteController` chama `palpiteService.salvar(request)` sem receber ou confiar em um `jogoId` adicional.
-- **Testes verificados:** `bash mvnw -q -Dtest=PalpiteServiceTest test` e `bash mvnw -q test` — 55 testes, 0 falhas, 0 erros e 0 ignorados. O teste de criação usa `userId` diferente no request para comprovar que o usuário autenticado é utilizado e limpa o `SecurityContext` após cada teste.
-- **Estado Git:** existem alterações locais não commitadas em `PalpiteService`, `PalpiteController`, `PalpiteServiceTest` e este documento. Preservar essas alterações; não fazer commit, push ou descarte sem solicitação explícita.
-- **Limite do bloco atual:** ainda não foram implementadas autorização por propriedade em `buscar`, `update` e `delete` de palpites, nem proteção equivalente em perfil, pagamentos e participações.
-- **Decisão de autorização:** quando a autorização por propriedade for implementada, recurso inexistente ou pertencente a outro usuário deverá retornar `404 Not Found`, para não revelar a existência de IDs de terceiros.
+- **Último bloco implementado:** autorização por propriedade nas consultas individuais de palpites, pagamentos e participações.
+- **Implementação verificada:** `PalpiteService.buscar`, `PagamentoService.buscar` e `ParticipacaoService.buscar` obtêm o `User` autenticado pelo `SecurityContextHolder`, comparam seu ID ao proprietário do recurso e lançam `ResourceNotFoundException` quando o recurso pertence a terceiro. A criação de palpites também usa o usuário autenticado e ignora o `userId` do request para definir a propriedade.
+- **Testes verificados:** testes específicos de `PagamentoServiceTest` e `ParticipacaoServiceTest`, além de `bash mvnw -q test` — 57 testes, 0 falhas, 0 erros e 0 ignorados. Os testes cobrem acesso do proprietário e rejeição de recurso de terceiro, limpando o `SecurityContext` após cada teste.
+- **Estado Git verificado nesta sessão:** existem alterações locais não commitadas na documentação, nas instruções dos agentes, em `PalpiteService`/`PalpiteServiceTest` e nos services/testes de pagamentos e participações. Preservar todas as alterações; não fazer commit, push ou descarte sem solicitação explícita.
+- **Limite do bloco atual:** ainda não foram implementadas autorização por propriedade em alteração e exclusão de palpites, proteção do perfil, nem proteção nos fluxos de criação, alteração e exclusão de pagamentos e participações.
+- **Decisão de autorização:** recurso inexistente ou pertencente a outro usuário deve retornar `404 Not Found`, para não revelar a existência de IDs de terceiros.
 - **Próximas três features prioritárias:**
   1. Autorização por propriedade dos recursos — impedir IDOR/BOLA em perfil, palpites, pagamentos e participações.
   2. Testes de segurança e integração dos controllers — validar `401`, `403`, roles, JWT e `SecurityFilterChain` real.

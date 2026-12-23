@@ -132,4 +132,40 @@ public class PalpiteServiceTest {
         assertEquals(1, respostas.size());
         assertEquals(1, respostas.get(0).golsMandante());
     }
+
+    @Test
+    public void deveBuscarPalpiteDoUsuarioAutenticado() {
+
+      //ARRANGE
+        User user = new User();
+        user.setId(10L);
+
+        Palpite palpite = new Palpite();
+        palpite.setId(5L);
+        palpite.setUser(user);
+
+        PalpiteResponse responseEsperado = new PalpiteResponse(
+                2,1,0,10L
+        );
+
+        //Simula um login
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user,null,List.of())
+        );
+
+        when(palpiteRepository.findById(5L))
+                .thenReturn(Optional.of(palpite));
+
+        when(palpiteMapper.toResponse(palpite))
+                .thenReturn(responseEsperado);
+
+        PalpiteResponse response =
+                palpiteService.buscar(5L);
+
+        // ASSERT
+        assertNotNull(response);
+        assertEquals(2,response.golsMandante());
+        assertEquals(1,response.golsVisitante());
+        assertEquals(10L,response.userId());
+    }
 }

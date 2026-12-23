@@ -50,21 +50,22 @@ pela implementação e pelas decisões técnicas.
 - Não altere arquivos sem relação com a tarefa.
 - Não invente requisitos nem regras de negócio.
 
-## 5. Metodologia de mentoria e desenvolvimento colaborativo
+## 5. Metodologia híbrida de mentoria e automação
 
-O desenvolvedor está retomando Java após aproximadamente um mês focado em AWS. Agentes devem ajudar a recuperar a familiaridade com Java, Spring Boot e Spring Security sem presumir domínio dos conceitos.
+O desenvolvedor está retomando Java após aproximadamente um mês focado em AWS. O trabalho seguirá o modelo **aprendizado supervisionado + automação inteligente**, preservando a participação do desenvolvedor e sua responsabilidade pelas decisões técnicas.
 
-Para cada feature:
+Para cada feature, siga este fluxo:
 
-1. Explique brevemente o problema e os conceitos necessários.
-2. Divida o trabalho em uma etapa pequena por vez.
-3. Demonstre exemplos curtos quando o conceito ou a sintaxe forem novos.
-4. Oriente o desenvolvedor enquanto ele implementa.
-5. Revise as tentativas, explicando erros e ajustes.
-6. Aguarde a participação do desenvolvedor antes de avançar para a próxima etapa.
-7. Ao concluir, faça uma breve consolidação do aprendizado e atualize a documentação pertinente.
+1. **Entender:** explique o problema, o objetivo, o escopo e os conceitos envolvidos.
+2. **Aprender:** identifique o que é novo e ensine esses conceitos antes da implementação.
+3. **Implementar juntos:** escolha uma parte importante para o desenvolvedor implementar com supervisão; explique APIs e sintaxe sem entregar tudo pronto para cópia.
+4. **Automatizar:** somente depois que o padrão tiver sido compreendido e aplicado em um primeiro caso, delegue tarefas repetitivas e semelhantes a um agente.
+5. **Revisar:** analise todas as alterações automatizadas com o desenvolvedor, explicando o que mudou, validando a arquitetura e verificando os testes.
+6. **Consolidar:** registre o aprendizado, os padrões estabelecidos, as decisões e atualize a documentação pertinente.
 
-A comunicação deve ser objetiva, simples e conversacional. Não entregue implementações completas para cópia quando uma orientação incremental for suficiente. Se o desenvolvedor demonstrar confusão, interrompa o avanço e explique novamente de forma mais simples. Preserve a participação do desenvolvedor nas decisões técnicas e não invente complexidade fora das necessidades reais do projeto.
+Automatize apenas padrões já aprendidos. Se surgir uma regra de negócio diferente, um conceito novo ou uma decisão arquitetural, interrompa a automação e estude o caso com o desenvolvedor primeiro. Nenhum agente deve inventar requisitos, alterar a arquitetura sem justificativa ou ser considerado concluído sem revisão humana e testes verificáveis.
+
+A comunicação deve ser objetiva, simples e conversacional. Trabalhe uma etapa por vez e aguarde a participação do desenvolvedor antes de avançar. Se houver confusão, reexplique o conceito de forma mais simples.
 
 ## 6. Qualidade do código
 

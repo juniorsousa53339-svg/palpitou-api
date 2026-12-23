@@ -14,6 +14,8 @@ import br.com.palpitou.exception.ResourceNotFoundException;
 import br.com.palpitou.mapper.ParticipacaoMapper;
 import br.com.palpitou.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -100,6 +102,16 @@ public class ParticipacaoService {
 
     public ParticipacaoResponse buscar(Long id) {
         Participacao participacao = buscarParticipacao(id);
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        User userAuth = (User) authentication.getPrincipal();
+
+        if (!participacao.getUsuario().getId().equals(userAuth.getId())) {
+            throw new ResourceNotFoundException("Participação não encontrada!");
+        }
+
         return participacaoMapper.toResponse(participacao);
     }
 

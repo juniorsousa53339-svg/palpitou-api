@@ -10,7 +10,10 @@ import br.com.palpitou.mapper.PagamentoMapper;
 import br.com.palpitou.repository.BolaoRepository;
 import br.com.palpitou.repository.PagamentoRepository;
 import br.com.palpitou.repository.UserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -41,6 +44,11 @@ public class PagamentoServiceTest {
 
     @InjectMocks
     private PagamentoService pagamentoService;
+
+    @AfterEach
+    void limparContextoDeSeguranca() {
+        SecurityContextHolder.clearContext();
+    }
 
     @Test
     public void deveSalvarPagamentoComSucesso() {
@@ -91,6 +99,57 @@ public class PagamentoServiceTest {
         assertEquals(new BigDecimal("80.00"), response.valor());
         assertEquals("Carlos", response.nomePagadorPix());
         assertEquals(StatusPagamento.PENDENTE, response.status());
+    }
+
+    @Test
+    public void deveBuscarPagamentoDoUsuarioAutenticado() {
+        User usuario = new User();
+        usuario.setId(5L);
+
+        Pagamento pagamento = new Pagamento();
+        pagamento.setId(1L);
+        pagamento.setUser(usuario);
+
+        PagamentoResponse responseEsperado = new PagamentoResponse(
+                new BigDecimal("80.00"),
+                StatusPagamento.PENDENTE,
+                "Carlos",
+                "comprovante-123"
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(usuario, null, List.of())
+        );
+
+        when(pagamentoRepository.findById(1L)).thenReturn(Optional.of(pagamento));
+        when(pagamentoMapper.toResponse(pagamento)).thenReturn(responseEsperado);
+
+        PagamentoResponse response = pagamentoService.buscar(1L);
+
+        assertNotNull(response);
+        assertEquals(new BigDecimal("80.00"), response.valor());
+    }
+
+    @Test
+    public void deveRejeitarPagamentoDeOutroUsuario() {
+        User proprietario = new User();
+        proprietario.setId(5L);
+        User usuarioAutenticado = new User();
+        usuarioAutenticado.setId(10L);
+
+        Pagamento pagamento = new Pagamento();
+        pagamento.setId(1L);
+        pagamento.setUser(proprietario);
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(usuarioAutenticado, null, List.of())
+        );
+        when(pagamentoRepository.findById(1L)).thenReturn(Optional.of(pagamento));
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                br.com.palpitou.exception.ResourceNotFoundException.class,
+                () -> pagamentoService.buscar(1L)
+        );
     }
 
     @Test

@@ -13,6 +13,8 @@ import br.com.palpitou.repository.BolaoRepository;
 import br.com.palpitou.repository.PagamentoRepository;
 import br.com.palpitou.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -74,6 +76,16 @@ public class PagamentoService {
 
     public PagamentoResponse buscar(Long id) {
         Pagamento pagamento = buscarPagamento(id);
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        User userAuth = (User) authentication.getPrincipal();
+
+        if (!pagamento.getUser().getId().equals(userAuth.getId())) {
+            throw new ResourceNotFoundException("Pagamento não encontrado!");
+        }
+
         return pagamentoMapper.toResponse(pagamento);
     }
 
