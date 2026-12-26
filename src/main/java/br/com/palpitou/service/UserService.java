@@ -13,6 +13,8 @@ import br.com.palpitou.mapper.UserMapper;
 import br.com.palpitou.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -84,6 +86,15 @@ public class UserService {
     public PutResponseUser updateUser(Long id, PutRequestUser request) {
 
         User userBd = buscarUser(id);
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        User userAuth = (User) authentication.getPrincipal();
+
+        if (!userBd.getId().equals(userAuth.getId())){
+            throw new ResourceNotFoundException("Usuário não encontrado!");
+        }
 
         validarEmailUnico(request.email(), userBd.getEmail());
 
