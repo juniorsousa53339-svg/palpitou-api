@@ -131,6 +131,15 @@ public class ParticipacaoService {
     ) {
         Participacao participacao = buscarParticipacao(id);
 
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        User userAuth = (User) authentication.getPrincipal();
+
+        if (!participacao.getUsuario().getId().equals(userAuth.getId())) {
+            throw new ResourceNotFoundException("Participação não encontrada!");
+        }
+
         participacao.alterarDados(
 
                 put.pontos(),
@@ -146,6 +155,16 @@ public class ParticipacaoService {
 
     public void delete(long id) {
         Participacao participacao = buscarParticipacao(id);
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        User userAuth = (User) authentication.getPrincipal();
+
+        if (!participacao.getUsuario().getId().equals(userAuth.getId())) {
+            throw new ResourceNotFoundException("Participação não encontrada!");
+        }
+
         participacaoRepository.delete(participacao);
     }
 

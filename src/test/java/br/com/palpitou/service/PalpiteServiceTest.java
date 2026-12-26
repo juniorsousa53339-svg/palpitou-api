@@ -1,7 +1,9 @@
 package br.com.palpitou.service;
 
+import br.com.palpitou.dto.putRequest.PutRequestPalpite;
 import br.com.palpitou.dto.request.PalpiteRequest;
 import br.com.palpitou.dto.response.PalpiteResponse;
+import br.com.palpitou.exception.ResourceNotFoundException;
 import br.com.palpitou.entity.Jogo;
 import br.com.palpitou.entity.Palpite;
 import br.com.palpitou.entity.User;
@@ -23,6 +25,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -95,6 +99,30 @@ public class PalpiteServiceTest {
         assertEquals(2, response.golsMandante());
         assertEquals(1, response.golsVisitante());
         assertEquals(10L, response.userId());
+    }
+
+    @Test
+    public void deveRejeitarExclusaoDePalpiteDeOutroUsuario() {
+        User proprietario = new User();
+        proprietario.setId(1L);
+        User usuarioAutenticado = new User();
+        usuarioAutenticado.setId(10L);
+
+        Palpite palpite = new Palpite();
+        palpite.setId(5L);
+        palpite.setUser(proprietario);
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(usuarioAutenticado, null, List.of())
+        );
+        when(palpiteRepository.findById(5L)).thenReturn(Optional.of(palpite));
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                ResourceNotFoundException.class,
+                () -> palpiteService.delete(5L)
+        );
+
+        verify(palpiteRepository, never()).delete(palpite);
     }
 
     @Test

@@ -109,8 +109,18 @@ public class PalpiteService {
             Long id,
             PutRequestPalpite put
     ) {
+
         Palpite palpiteBd =
                 buscarPalpite(id);
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        User userAuth = (User) authentication.getPrincipal();
+
+        if (!palpiteBd.getUser().getId().equals(userAuth.getId())){
+            throw new ResourceNotFoundException("Palpite não encontrado!");
+        }
 
         palpiteBd.alterarPontosObtidos
                 (put.pontosObtidos());
@@ -123,6 +133,16 @@ public class PalpiteService {
 
     public void delete(Long id) {
         Palpite palpite = buscarPalpite(id);
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        User userAuth = (User) authentication.getPrincipal();
+
+        if (!palpite.getUser().getId().equals(userAuth.getId())) {
+            throw new ResourceNotFoundException("Palpite não encontrado!");
+        }
+
         palpiteRepository.delete(palpite);
     }
 

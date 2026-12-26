@@ -1,7 +1,9 @@
 package br.com.palpitou.service;
 
+import br.com.palpitou.dto.putRequest.PutRequestParticipacao;
 import br.com.palpitou.dto.request.ParticipacaoRequest;
 import br.com.palpitou.dto.response.ParticipacaoResponse;
+import br.com.palpitou.exception.ResourceNotFoundException;
 import br.com.palpitou.entity.Bolao;
 import br.com.palpitou.entity.Pagamento;
 import br.com.palpitou.entity.Participacao;
@@ -30,6 +32,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -162,6 +166,59 @@ public class ParticipacaoServiceTest {
                 br.com.palpitou.exception.ResourceNotFoundException.class,
                 () -> participacaoService.buscar(99L)
         );
+    }
+
+    @Test
+    public void deveRejeitarAtualizacaoDeParticipacaoDeOutroUsuario() {
+        User proprietario = new User();
+        proprietario.setId(1L);
+        User usuarioAutenticado = new User();
+        usuarioAutenticado.setId(10L);
+
+        Participacao participacao = new Participacao();
+        participacao.setId(99L);
+        participacao.setUsuario(proprietario);
+
+        PutRequestParticipacao request = new PutRequestParticipacao(
+                20,
+                StatusParticipacao.APROVADA
+        );
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(usuarioAutenticado, null, List.of())
+        );
+        when(participacaoRepository.findById(99L)).thenReturn(Optional.of(participacao));
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                ResourceNotFoundException.class,
+                () -> participacaoService.updateParticipacao(99L, request)
+        );
+
+        verify(participacaoRepository, never()).save(participacao);
+    }
+
+    @Test
+    public void deveRejeitarExclusaoDeParticipacaoDeOutroUsuario() {
+        User proprietario = new User();
+        proprietario.setId(1L);
+        User usuarioAutenticado = new User();
+        usuarioAutenticado.setId(10L);
+
+        Participacao participacao = new Participacao();
+        participacao.setId(99L);
+        participacao.setUsuario(proprietario);
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(usuarioAutenticado, null, List.of())
+        );
+        when(participacaoRepository.findById(99L)).thenReturn(Optional.of(participacao));
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+                ResourceNotFoundException.class,
+                () -> participacaoService.delete(99L)
+        );
+
+        verify(participacaoRepository, never()).delete(participacao);
     }
 
     @Test
